@@ -177,13 +177,101 @@
     },
     "harrier": {
       "name": "Toyota Harrier",
-      "subtitle": "Данные будут добавлены",
-      "meta": "Укажите кузов, год, ДВС и КПП",
-      "orders": [],
-      "works": [],
-      "to": [],
-      "specs": [],
-      "todo": []
+      "subtitle": "MXUA80-0067554, 2022 г.в., 2WD",
+      "meta": "ДВС: M20A-FKS (2.0) | КПП: Direct-Shift CVT | Город: Гусиноозерск / Улан-Удэ",
+      "orders": [
+        { "date": "06.03.26", "item": "Кованые диски LS FORGED LS FG21 19×7.5\" PCD 5×114.3 ET35 D60.1 (чёрный/серебристый)", "cost": 105460 },
+        { "date": "17.03.26", "item": "Ниппели TR-414 хром (5 шт.)", "cost": 218 },
+        { "date": "17.03.26", "item": "Ароматизатор IKEDA SAMURAI", "cost": 402 },
+        { "date": "27.03.26", "item": "Гибридные дворники 500/500 мм + задний дворник 350 мм", "cost": 2196, "note": "1 223 + 973 ₽" },
+        { "date": "03.05.26", "item": "Солнцезащитная шторка 145 см", "cost": 270 },
+        { "date": "13.05.26", "item": "Автошторки на передние окна PREMIUM (Toyota Harrier XU80)", "cost": 3533 },
+        { "date": "13.05.26", "item": "Подвесная педаль акселератора (Toyota RAV4 XA50)", "cost": 913 },
+        { "date": "15.05.26", "item": "Колёсные гайки M12×1.5 (20 шт.)", "cost": 627 },
+        { "date": "16.06.26", "item": "Передние амортизаторы KYB Excel-G (3350086 / 3350087) + пыльники/отбойники Toyota", "cost": 35400, "note": "32 000 + 3 400 ₽" },
+        { "date": "19.06.26", "item": "Сигнализация StarLine S7 (Ozon)", "cost": 28112 },
+        { "date": "19.06.26", "item": "Фильтр масляный VIC C-118", "cost": 516 },
+        { "date": "23.06.26", "item": "Моторное масло Autobacs 0W-16 API SP ILSAC GF-6B (4 л)", "cost": 4643 },
+        { "date": "27.06.26", "item": "Доставка передних стоек и пыльников/отбойников (СДЭК)", "cost": 6094 },
+        { "date": "27.06.26", "item": "SD-карта Samsung PRO Endurance (для регистратора 70mai A810)", "cost": 4440 },
+        { "date": "05.07.26", "item": "Автосканер EDIAG ELITE (Ozon)", "cost": 5642 },
+        { "date": "08.07.26", "item": "Программатор Оперпорт 2.0 Rev E (Ozon)", "cost": 2376 },
+        { "date": "04.08.26", "item": "Выпускной клапан мойки высокого давления DAEWOO", "cost": 880 },
+        { "date": "22.09.26", "item": "Антифриз CoolStream JPN PINK RED розовый 1 кг", "cost": 702 },
+        { "date": "22.09.26", "item": "Концентрат CoolStream JPN C PINK RED розовый 1,7 кг", "cost": 1277 },
+        { "date": "22.09.26", "item": "Масло моторное Autobacs API SP ILSAC GF-6B SYNTHETIC 0W-16 (1 л)", "cost": 1137 },
+        { "date": "22.09.26", "item": "Антифриз CoolStream JPN 5 кг красный CS-011002-RD", "cost": 2169 },
+        { "date": "09.10.26", "item": "Страховка (действует с 25.10.26, КБМ 0,74)", "cost": 7407.26 }
+      ],
+      "works": [
+        { "date": "09.2025", "item": "Установка видеорегистратора 70mai A810", "mileage": "", "cost": 15038, "note": "" },
+        { "date": "09.2025", "item": "Керамическое покрытие кузова", "mileage": "", "cost": 0, "note": "" },
+        { "date": "09.2025", "item": "Оформление страховки", "mileage": "", "cost": 0, "note": "" },
+        { "date": "10.10.25", "item": "Ковры в салон", "mileage": "", "cost": 0, "note": "" },
+        { "date": "14.10.25", "item": "Покупка и установка зимней резины Hankook Winter i*cept X RW10 235/55 R19 101T", "mileage": "", "cost": 47716, "note": "" },
+        { "date": "28.10.25", "item": "Замена масла Toyota 0W-16 (4,3 л) + фильтр масляный VIC C-118 + фильтр воздушный VIC A-1044", "mileage": "28 219", "cost": 0, "note": "" },
+        { "date": "28.10.25", "item": "Замена антифриза Sintec Luxe G12+ (слив полностью)", "mileage": "28 219", "cost": 0, "note": "" },
+        { "date": "02.11.25", "item": "Шторка багажника + коврик в багажник", "mileage": "", "cost": 4880, "note": "1 883 + 2 997 ₽" },
+        { "date": "17.03.26", "item": "Получение и установка ниппелей TR-414 хром (5 шт.)", "mileage": "", "cost": 218, "note": "" },
+        { "date": "17.03.26", "item": "Получение и установка ароматизатора IKEDA SAMURAI", "mileage": "", "cost": 402, "note": "" },
+        { "date": "27.03.26", "item": "Получение и замена гибридных дворников (500/500 мм) + задний 350 мм", "mileage": "", "cost": 2196, "note": "1 223 + 973 ₽" },
+        { "date": "03.05.26", "item": "Получение солнцезащитной шторки 145 см", "mileage": "", "cost": 270, "note": "" },
+        { "date": "13.05.26", "item": "Получение и установка автошторок на передние окна PREMIUM (Toyota Harrier XU80)", "mileage": "", "cost": 3533, "note": "" },
+        { "date": "13.05.26", "item": "Получение и установка подвесной педали акселератора (Toyota RAV4 XA50)", "mileage": "", "cost": 913, "note": "" },
+        { "date": "15.05.26", "item": "Получение и установка колёсных гаек M12×1.5 (20 шт.)", "mileage": "", "cost": 627, "note": "" },
+        { "date": "05.2026", "item": "Установка новых кованых дисков LS FORGED LS FG21", "mileage": "", "cost": 0, "note": "" },
+        { "date": "27.06.26", "item": "Замена SD-карты в регистраторе 70mai A810 на Samsung PRO Endurance", "mileage": "", "cost": 4440, "note": "" },
+        { "date": "30.06.26", "item": "Установка сигнализации StarLine S7 (начало)", "mileage": "", "cost": 0, "note": "" },
+        { "date": "04.07.26", "item": "Установка сигнализации StarLine S7 (окончание)", "mileage": "", "cost": 0, "note": "" },
+        { "date": "08.07.26", "item": "Прошивка блока телематики: разрешение на автозапуск через TeachStream", "mileage": "", "cost": 0, "note": "" },
+        { "date": "04.08.26", "item": "Получение и ремонт мойки высокого давления DAEWOO (выпускной клапан)", "mileage": "", "cost": 880, "note": "" },
+        { "date": "08.10.26", "item": "Замена передних амортизаторов (стойки KYB Excel-G + пыльники/отбойники Toyota + доставка)", "mileage": "36 364", "cost": 41494, "note": "32 000 + 3 400 + 6 094 ₽" },
+        { "date": "11.10.26", "item": "Замена масла Autobacs 0W-16 (4 л, остаток 1 л) + масляный фильтр VIC C-118", "mileage": "36 364", "cost": 0, "note": "" },
+        { "date": "09.10.26", "item": "Страховка (действует с 25.10.26, КБМ 0,74)", "mileage": "", "cost": 7407.26, "note": "" }
+      ],
+      "to": [
+        {
+          "date": "28.10.25",
+          "season": "Осеннее",
+          "mileage": "28 219",
+          "oil": "Toyota 0W-16 (4,3 л)",
+          "oilCost": 0,
+          "oilFilter": "VIC C-118 (90915-10009)",
+          "oilFilterCost": 0,
+          "fuelFilter": "",
+          "fuelFilterCost": 0,
+          "airFilter": "VIC A-1044",
+          "airFilterCost": 0
+        },
+        {
+          "date": "11.10.26",
+          "season": "Осеннее",
+          "mileage": "36 364",
+          "oil": "Autobacs 0W-16 (4 л, остаток 1 л)",
+          "oilCost": 4643,
+          "oilFilter": "VIC C-118",
+          "oilFilterCost": 516,
+          "fuelFilter": "",
+          "fuelFilterCost": 0,
+          "airFilter": "",
+          "airFilterCost": 0
+        }
+      ],
+      "specs": [
+        { "node": "Моторное масло", "norm": "0W-16 ILSAC GF-6A / GF-6B (Autobacs / Toyota), 4.3 л", "interval": "5 000 – 7 000 км", "intervalKm": 7000, "trackTo": true },
+        { "node": "Фильтр масляный", "norm": "VIC C-118 (90915-10009)", "interval": "5 000 – 7 000 км", "intervalKm": 7000, "trackTo": true },
+        { "node": "Фильтр воздушный", "norm": "VIC A-1044", "interval": "По регламенту / ТО", "intervalKm": null, "trackTo": true },
+        { "node": "Масло в вариатор", "norm": "TOYOTA CVT FLUID FE, 8.6 л", "interval": "40 000 км", "intervalKm": 40000, "trackTo": false },
+        { "node": "Тормозная жидкость", "norm": "DOT-4, 1 л", "interval": "40 000 км / 2 года", "intervalKm": 40000, "trackTo": false },
+        { "node": "Антифриз", "norm": "Toyota SLLC (6.9 л) / сейчас залит Sintec Luxe G12+", "interval": "160 000 км (далее 80 000 км)", "intervalKm": 160000, "trackTo": false },
+        { "node": "Жидкость ГУР", "norm": "ATF III синтетическая, 2 л", "interval": "По состоянию / регламенту", "intervalKm": null, "trackTo": false }
+      ],
+      "todo": [
+        { "priority": "🟡", "task": "Замена масла в вариаторе TOYOTA CVT FLUID FE (8,6 л) (к 40 000 км)" },
+        { "priority": "🟡", "task": "Замена тормозной жидкости DOT-4 (1 л) (к 40 000 км)" },
+        { "priority": "🟢", "task": "Проверка передних тормозных колодок (к 40 000 км)" },
+        { "priority": "🟢", "task": "Следить за цветом и состоянием антифриза Sintec G12+" }
+      ]
     }
   }
 }
