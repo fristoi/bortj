@@ -225,7 +225,7 @@
       border-radius: 14px;
       padding: 18px;
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
     }
     .modal h3 { margin: 0 0 10px; font-size: 17px; }
     .modal label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
@@ -244,7 +244,6 @@
       </div>
     </header>
 
-    <!-- Шапка машины и сводка -->
     <div class="card">
       <h1 class="car-title" id="carName">—</h1>
       <p class="car-meta" id="carSubtitle"></p>
@@ -269,7 +268,6 @@
       </div>
     </div>
 
-    <!-- 1. Регламентные нормы -->
     <div class="card">
       <div class="section-head">
         <h2>Регламентные нормы и подсказки</h2>
@@ -290,7 +288,6 @@
       </div>
     </div>
 
-    <!-- 2. Плановое ТО -->
     <div class="card">
       <div class="section-head">
         <h2>Плановое ТО (Весеннее / Осеннее)</h2>
@@ -343,7 +340,6 @@
       </form>
     </div>
 
-    <!-- 3. To-Do -->
     <div class="card">
       <div class="section-head">
         <h2>Что ещё надо сделать (To-Do)</h2>
@@ -365,7 +361,6 @@
 
     <input class="search" id="searchInput" type="search" placeholder="Поиск по работам и заказам..." />
 
-    <!-- 4. Сделанные работы -->
     <div class="card">
       <div class="section-head">
         <h2>Сделанные работы</h2>
@@ -397,7 +392,6 @@
       </form>
     </div>
 
-    <!-- 5. Заказы запчастей -->
     <div class="card">
       <div class="section-head">
         <h2>Заказы запчастей</h2>
@@ -428,19 +422,20 @@
     </div>
   </div>
 
-  <!-- Модалка GitHub -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
       <h3>Настройки GitHub API</h3>
       <label>Логин / владелец</label>
-      <input id="ghOwner" placeholder="username" />
+      <input id="ghOwner" placeholder="fristoi" />
       <label>Название репозитория</label>
-      <input id="ghRepo" placeholder="car-log" />
+      <input id="ghRepo" placeholder="bortj" />
       <label>Ветка</label>
       <input id="ghBranch" value="main" />
-      <label>Fine-grained Token (Contents: Read & write)</label>
+      <label>Путь к JSON-файлу</label>
+      <input id="ghFilePath" placeholder="data.json" />
+      <label>Общий GitHub Token (Contents: Read & write)</label>
       <input id="ghToken" type="password" placeholder="github_pat_..." />
-      <div class="status">Токен хранится только в браузере (localStorage).</div>
+      <div class="status">Токен синхронизируется с общим ключом хаба (hub_gh_token) в localStorage.</div>
       <div class="modal-actions">
         <button class="btn" onclick="closeSettings()">Закрыть</button>
         <button class="btn primary" onclick="saveSettings()">Сохранить</button>
@@ -449,11 +444,24 @@
   </div>
 
   <script>
+    const SHARED_TOKEN_KEY = 'hub_gh_token';
+    const LOCAL_CFG_KEY = 'gh_log_cfg';
+    const CACHE_DB_KEY = 'bortj_db_v1';
+
     let db = { cars: {} };
     let currentCar = 'atlas';
     let dirty = false;
     let editMode = { works: false, orders: false };
     let editingRow = { section: null, index: null };
+
+    const esc = text => {
+      if (text === null || text === undefined) return '';
+      const div = document.createElement('div');
+      div.textContent = String(text);
+      return div.innerHTML;
+    };
+
+    const escAttr = text => esc(text).replace(/"/g, '&quot;');
 
     const parseKm = val => {
       if (!val) return null;
@@ -504,8 +512,24 @@
         + (Number(r.airFilterCost) || 0);
     };
 
+    function cacheDbLocally() {
+      try {
+        localStorage.setItem(CACHE_DB_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function readCachedDb() {
+      try {
+        const raw = localStorage.getItem(CACHE_DB_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function markDirty() {
       dirty = true;
+      cacheDbLocally();
       document.getElementById('saveBtn').classList.remove('hidden');
     }
 
@@ -564,15 +588,23 @@
     }
 
     async function loadData() {
+      const cached = readCachedDb();
       try {
-        const res = await fetch('./data.json?t=' + Date.now());
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         db = await res.json();
-        const keys = Object.keys(db.cars);
-        if (keys.length && !db.cars[currentCar]) currentCar = keys[0];
-        render();
+        cacheDbLocally();
       } catch (e) {
-        alert('Не удалось загрузить data.json. Проверьте, что файл лежит рядом с index.html.');
+        if (cached && cached.cars) {
+          db = cached;
+        } else {
+          alert('Не удалось загрузить data.json. Проверьте, что файл лежит рядом с index.html.');
+          return;
+        }
       }
+      const keys = Object.keys(db.cars || {});
+      if (keys.length && !db.cars[currentCar]) currentCar = keys[0];
+      render();
     }
 
     function getLatestMileages(car) {
@@ -605,7 +637,7 @@
     function render() {
       const tabsEl = document.getElementById('carTabs');
       tabsEl.innerHTML = '';
-      Object.entries(db.cars).forEach(([key, car]) => {
+      Object.entries(db.cars || {}).forEach(([key, car]) => {
         const b = document.createElement('button');
         b.className = 'tab' + (key === currentCar ? ' active' : '');
         b.textContent = car.name;
@@ -617,7 +649,7 @@
         tabsEl.appendChild(b);
       });
 
-      const car = db.cars[currentCar];
+      const car = db.cars && db.cars[currentCar];
       if (!car) return;
 
       document.getElementById('carName').textContent = car.name;
@@ -645,7 +677,6 @@
         ? `Последнее ТО: ${fmtKm(lastToKm)} • Текущий пробег: ${fmtKm(maxAnyKm)}`
         : 'Добавьте пробег в плановое ТО для расчёта остатка';
 
-      // Регламентные нормы
       const specsBody = document.getElementById('specsBody');
       specsBody.innerHTML = specsAll.length
         ? specsAll.map(s => {
@@ -663,50 +694,46 @@
             }
             return `
               <tr>
-                <td><strong>${s.node}</strong></td>
-                <td>${s.norm}</td>
-                <td>${s.interval}</td>
+                <td><strong>${esc(s.node)}</strong></td>
+                <td>${esc(s.norm)}</td>
+                <td>${esc(s.interval)}</td>
                 <td class="num">${badgeHtml}</td>
               </tr>`;
           }).join('')
         : '<tr><td colspan="4" class="muted">Регламент пока не заполнен</td></tr>';
 
-      // Плановое ТО
       const toBody = document.getElementById('toBody');
       toBody.innerHTML = toAll.length
         ? toAll.map(r => {
             const lines = [];
-            if (r.oil || r.oilCost > 0) lines.push(`Масло: ${r.oil || '—'}${r.oilCost > 0 ? ` (${fmtMoney(r.oilCost)})` : ''}`);
-            if (r.oilFilter || r.oilFilterCost > 0) lines.push(`Масл. ф-р: ${r.oilFilter || '—'}${r.oilFilterCost > 0 ? ` (${fmtMoney(r.oilFilterCost)})` : ''}`);
-            if (r.fuelFilter || r.fuelFilterCost > 0) lines.push(`Топл. ф-р: ${r.fuelFilter || '—'}${r.fuelFilterCost > 0 ? ` (${fmtMoney(r.fuelFilterCost)})` : ''}`);
-            if (r.airFilter || r.airFilterCost > 0) lines.push(`Возд. ф-р: ${r.airFilter || '—'}${r.airFilterCost > 0 ? ` (${fmtMoney(r.airFilterCost)})` : ''}`);
+            if (r.oil || r.oilCost > 0) lines.push(`Масло: ${esc(r.oil || '—')}${r.oilCost > 0 ? ` (${fmtMoney(r.oilCost)})` : ''}`);
+            if (r.oilFilter || r.oilFilterCost > 0) lines.push(`Масл. ф-р: ${esc(r.oilFilter || '—')}${r.oilFilterCost > 0 ? ` (${fmtMoney(r.oilFilterCost)})` : ''}`);
+            if (r.fuelFilter || r.fuelFilterCost > 0) lines.push(`Топл. ф-р: ${esc(r.fuelFilter || '—')}${r.fuelFilterCost > 0 ? ` (${fmtMoney(r.fuelFilterCost)})` : ''}`);
+            if (r.airFilter || r.airFilterCost > 0) lines.push(`Возд. ф-р: ${esc(r.airFilter || '—')}${r.airFilterCost > 0 ? ` (${fmtMoney(r.airFilterCost)})` : ''}`);
             const totalRow = getToTotal(r);
-            const seasonTag = r.season ? `<span class="badge">${r.season}</span> ` : '';
+            const seasonTag = r.season ? `<span class="badge">${esc(r.season)}</span> ` : '';
             return `
               <tr>
-                <td>${seasonTag}<div>${r.date}</div></td>
+                <td>${seasonTag}<div>${esc(r.date)}</div></td>
                 <td>${lines.length ? lines.join('<br>') : '—'}</td>
-                <td class="num">${r.mileage || '—'}</td>
+                <td class="num">${esc(r.mileage || '—')}</td>
                 <td class="num">${totalRow > 0 ? fmtMoney(totalRow) : '—'}</td>
               </tr>`;
           }).join('') + `<tr class="total-row"><td colspan="3">Итого</td><td class="num">${fmtMoney(toSum)}</td></tr>`
         : '<tr><td colspan="4" class="muted">Записей планового ТО пока нет</td></tr>';
 
-      // To-Do
       const todoList = document.getElementById('todoList');
       todoList.innerHTML = todoAll.length
         ? todoAll.map((t, i) => `
           <div class="todo-item">
-            <span>${t.priority} ${t.task}</span>
+            <span>${esc(t.priority)} ${esc(t.task)}</span>
             <button class="btn small ok" onclick="completeTodo(${i})">Готово</button>
           </div>`).join('')
         : '<div class="muted">Открытых задач нет.</div>';
 
-      // Поиск
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const match = text => !q || String(text).toLowerCase().includes(q);
 
-      // Кнопки режима редактирования
       const editWorksBtn = document.getElementById('editWorksBtn');
       editWorksBtn.textContent = editMode.works ? 'Готово' : 'Изменить';
       editWorksBtn.classList.toggle('ok', editMode.works);
@@ -717,7 +744,6 @@
       editOrdersBtn.classList.toggle('ok', editMode.orders);
       document.getElementById('ordersActHead').classList.toggle('hidden', !editMode.orders);
 
-      // Сделанные работы
       const worksBody = document.getElementById('worksBody');
       const worksRowsHtml = worksAll
         .map((r, idx) => ({ r, idx }))
@@ -729,8 +755,8 @@
                 <td colspan="${editMode.works ? 5 : 4}">
                   <div class="edit-row-grid">
                     <input type="date" id="edWDate" value="${shortToIso(r.date)}" />
-                    <input type="text" id="edWItem" value="${r.item.replace(/"/g, '&quot;')}" />
-                    <input type="text" id="edWMileage" value="${r.mileage || ''}" placeholder="Пробег" />
+                    <input type="text" id="edWItem" value="${escAttr(r.item)}" />
+                    <input type="text" id="edWMileage" value="${escAttr(r.mileage || '')}" placeholder="Пробег" />
                     <input type="number" step="0.01" id="edWCost" value="${r.cost || 0}" placeholder="Стоимость" />
                   </div>
                   <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:6px;">
@@ -740,7 +766,7 @@
                 </td>
               </tr>`;
           }
-          const costCell = r.note ? `${fmtMoney(r.cost)} <div class="muted">${r.note}</div>` : (r.cost > 0 ? fmtMoney(r.cost) : '—');
+          const costCell = r.note ? `${fmtMoney(r.cost)} <div class="muted">${esc(r.note)}</div>` : (r.cost > 0 ? fmtMoney(r.cost) : '—');
           const actTd = editMode.works
             ? `<td class="act">
                 <button class="icon-btn" title="Редактировать" onclick="startRowEdit('works', ${idx})">✏️</button>
@@ -749,9 +775,9 @@
             : '';
           return `
             <tr>
-              <td>${r.date}</td>
-              <td>${r.item}</td>
-              <td class="num">${r.mileage || '—'}</td>
+              <td>${esc(r.date)}</td>
+              <td>${esc(r.item)}</td>
+              <td class="num">${esc(r.mileage || '—')}</td>
               <td class="num">${costCell}</td>
               ${actTd}
             </tr>`;
@@ -760,7 +786,6 @@
       const worksTotalExtra = editMode.works ? '<td></td>' : '';
       worksBody.innerHTML = worksRowsHtml + `<tr class="total-row"><td colspan="${worksTotalSpan}">Итого</td><td class="num">${fmtMoney(worksSum)}</td>${worksTotalExtra}</tr>`;
 
-      // Заказы запчастей
       const ordersBody = document.getElementById('ordersBody');
       const ordersRowsHtml = ordersAll
         .map((r, idx) => ({ r, idx }))
@@ -772,7 +797,7 @@
                 <td colspan="${editMode.orders ? 4 : 3}">
                   <div class="edit-row-grid">
                     <input type="date" id="edODate" value="${shortToIso(r.date)}" />
-                    <input type="text" id="edOItem" value="${r.item.replace(/"/g, '&quot;')}" />
+                    <input type="text" id="edOItem" value="${escAttr(r.item)}" />
                     <input type="number" step="0.01" id="edOCost" value="${r.cost || 0}" placeholder="Стоимость" />
                   </div>
                   <div style="display:flex; gap:6px; justify-content:flex-end; margin-top:6px;">
@@ -790,8 +815,8 @@
             : '';
           return `
             <tr>
-              <td>${r.date}</td>
-              <td>${r.item}</td>
+              <td>${esc(r.date)}</td>
+              <td>${esc(r.item)}</td>
               <td class="num">${fmtMoney(r.cost)}</td>
               ${actTd}
             </tr>`;
@@ -876,27 +901,63 @@
       }
     }
 
-    // GitHub API
-    const getCfg = () => JSON.parse(localStorage.getItem('gh_log_cfg') || '{}');
+    // Общий токен + локальные настройки GitHub
+    function getSharedToken() {
+      try {
+        return (localStorage.getItem(SHARED_TOKEN_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setSharedToken(token) {
+      try {
+        if (token) localStorage.setItem(SHARED_TOKEN_KEY, token);
+      } catch (e) {}
+    }
+
+    function getCfg() {
+      let localCfg = {};
+      try {
+        localCfg = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}');
+      } catch (e) {}
+      const token = (localCfg.token || '').trim() || getSharedToken();
+      return {
+        owner: (localCfg.owner || '').trim() || 'fristoi',
+        repo: (localCfg.repo || '').trim() || 'bortj',
+        branch: (localCfg.branch || '').trim() || 'main',
+        filePath: (localCfg.filePath || '').trim().replace(/^\/+/, '') || 'data.json',
+        token
+      };
+    }
+
     function openSettings() {
       const c = getCfg();
-      document.getElementById('ghOwner').value = c.owner || '';
-      document.getElementById('ghRepo').value = c.repo || '';
-      document.getElementById('ghBranch').value = c.branch || 'main';
-      document.getElementById('ghToken').value = c.token || '';
+      document.getElementById('ghOwner').value = c.owner;
+      document.getElementById('ghRepo').value = c.repo;
+      document.getElementById('ghBranch').value = c.branch;
+      document.getElementById('ghFilePath').value = c.filePath;
+      document.getElementById('ghToken').value = c.token;
       document.getElementById('settingsModal').classList.add('open');
     }
+
     function closeSettings() {
       document.getElementById('settingsModal').classList.remove('open');
     }
+
     function saveSettings() {
+      const token = document.getElementById('ghToken').value.trim();
       const cfg = {
-        owner: document.getElementById('ghOwner').value.trim(),
-        repo: document.getElementById('ghRepo').value.trim(),
+        owner: document.getElementById('ghOwner').value.trim() || 'fristoi',
+        repo: document.getElementById('ghRepo').value.trim() || 'bortj',
         branch: document.getElementById('ghBranch').value.trim() || 'main',
-        token: document.getElementById('ghToken').value.trim()
+        filePath: (document.getElementById('ghFilePath').value.trim() || 'data.json').replace(/^\/+/, ''),
+        token
       };
-      localStorage.setItem('gh_log_cfg', JSON.stringify(cfg));
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+      if (token) setSharedToken(token);
       closeSettings();
     }
 
@@ -910,13 +971,14 @@
       btn.textContent = 'Сохранение...';
       btn.disabled = true;
       try {
-        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data.json`;
+        const encodedPath = cfg.filePath.split('/').map(encodeURIComponent).join('/');
+        const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
         const headers = {
           'Authorization': `Bearer ${cfg.token}`,
           'Accept': 'application/vnd.github+json'
         };
-        const getRes = await fetch(`${url}?ref=${cfg.branch}`, { headers });
-        if (!getRes.ok) throw new Error('Не удалось прочитать data.json с GitHub');
+        const getRes = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+        if (!getRes.ok) throw new Error(`Не удалось прочитать ${cfg.filePath} с GitHub`);
         const info = await getRes.json();
 
         const bytes = new TextEncoder().encode(JSON.stringify(db, null, 2));
@@ -935,6 +997,8 @@
           })
         });
         if (!putRes.ok) throw new Error('Ошибка записи. Проверьте права токена (Contents: Read & write).');
+        setSharedToken(cfg.token);
+        cacheDbLocally();
         dirty = false;
         btn.classList.add('hidden');
         alert('Успешно сохранено в GitHub!');
